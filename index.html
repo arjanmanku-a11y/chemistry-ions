@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ion Finder - Full Periodic Table</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .periodic-grid {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(0, 1fr));
+            grid-template-rows: repeat(10, minmax(0, 1fr));
+            gap: 4px;
+            padding: 20px;
+            min-width: 1200px;
+        }
+        .element-card {
+            aspect-ratio: 1 / 1.1;
+            padding: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .element-card:hover {
+            transform: scale(1.2);
+            z-index: 50;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+            border-color: white;
+        }
+        .atomic-num {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.55rem;
+            opacity: 0.7;
+        }
+        /* Group Colors */
+        .alkali { background-color: #ef4444; }
+        .alkaline-earth { background-color: #f97316; }
+        .transition-metal { background-color: #6366f1; }
+        .post-transition { background-color: #10b981; }
+        .metalloid { background-color: #06b6d4; }
+        .nonmetal { background-color: #3b82f6; }
+        .reactive-nonmetal { background-color: #84cc16; }
+        .halogen { background-color: #eab308; }
+        .noble-gas { background-color: #a855f7; }
+        .lanthanide { background-color: #ec4899; }
+        .actinide { background-color: #f43f5e; }
+        .unknown { background-color: #475569; }
+
+        .modal-overlay {
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(6px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-[1400px] mx-auto">
+        <header class="mb-6 text-center">
+            <h1 class="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+                Complete Ion Finder
+            </h1>
+            <p class="text-slate-400">The full 118-element periodic table. Click any element to see common ionic charges.</p>
+        </header>
+
+        <div class="overflow-x-auto bg-slate-900 rounded-xl p-4 shadow-2xl border border-slate-700">
+            <div id="periodic-table" class="periodic-grid">
+                <!-- Elements injected by JS -->
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 justify-center text-[0.7rem] uppercase tracking-wider font-semibold">
+            <div class="flex items-center gap-2"><div class="w-3 h-3 alkali rounded"></div> Alkali (+1)</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 alkaline-earth rounded"></div> Alkaline Earth (+2)</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 transition-metal rounded"></div> Transition (Var.)</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 reactive-nonmetal rounded"></div> Reactive Nonmetal</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 halogen rounded"></div> Halogen (-1)</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 noble-gas rounded"></div> Noble Gas (0)</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 lanthanide rounded"></div> Lanthanide</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 actinide rounded"></div> Actinide</div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="modal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-800 rounded-2xl p-8 max-w-md w-full border border-slate-600 shadow-2xl">
+            <div id="modal-content" class="text-center">
+                <div id="modal-symbol" class="text-7xl font-black mb-2">H</div>
+                <h2 id="modal-name" class="text-2xl font-bold mb-1">Hydrogen</h2>
+                <p id="modal-category" class="text-xs uppercase tracking-widest text-slate-500 mb-4 font-bold"></p>
+                <div class="h-px bg-slate-700 w-full my-4"></div>
+                <p class="text-slate-400 mb-2">Common Ionic Charge(s):</p>
+                <div id="modal-charge" class="text-5xl font-mono text-emerald-400 font-bold mb-6">+1</div>
+                <div id="modal-note" class="text-sm text-slate-300 italic px-4 leading-relaxed"></div>
+                <button onclick="closeModal()" class="mt-8 w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg font-bold transition-colors shadow-lg">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const elements = [
+            // Period 1
+            { z: 1, s: "H", n: "Hydrogen", x: 1, y: 1, c: "reactive-nonmetal", ion: "+1, -1", note: "Commonly +1, but forms -1 (hydride) when bonded to metals." },
+            { z: 2, s: "He", n: "Helium", x: 18, y: 1, c: "noble-gas", ion: "0", note: "Complete valence shell; virtually never forms ions." },
+            // Period 2
+            { z: 3, s: "Li", n: "Lithium", x: 1, y: 2, c: "alkali", ion: "+1" },
+            { z: 4, s: "Be", n: "Beryllium", x: 2, y: 2, c: "alkaline-earth", ion: "+2" },
+            { z: 5, s: "B", n: "Boron", x: 13, y: 2, c: "metalloid", ion: "+3", note: "Primarily forms covalent bonds, but +3 is its formal oxidation state." },
+            { z: 6, s: "C", n: "Carbon", x: 14, y: 2, c: "reactive-nonmetal", ion: "None", note: "Carbon almost always shares electrons (covalent) rather than forming ions." },
+            { z: 7, s: "N", n: "Nitrogen", x: 15, y: 2, c: "reactive-nonmetal", ion: "-3", note: "Gains 3 electrons to achieve a full shell (Nitride)." },
+            { z: 8, s: "O", n: "Oxygen", x: 16, y: 2, c: "reactive-nonmetal", ion: "-2", note: "Gains 2 electrons (Oxide)." },
+            { z: 9, s: "F", n: "Fluorine", x: 17, y: 2, c: "halogen", ion: "-1", note: "The most electronegative element; always forms -1." },
+            { z: 10, s: "Ne", n: "Neon", x: 18, y: 2, c: "noble-gas", ion: "0" },
+            // Period 3
+            { z: 11, s: "Na", n: "Sodium", x: 1, y: 3, c: "alkali", ion: "+1" },
+            { z: 12, s: "Mg", n: "Magnesium", x: 2, y: 3, c: "alkaline-earth", ion: "+2" },
+            { z: 13, s: "Al", n: "Aluminum", x: 13, y: 3, c: "post-transition", ion: "+3" },
+            { z: 14, s: "Si", n: "Silicon", x: 14, y: 3, c: "metalloid", ion: "None" },
+            { z: 15, s: "P", n: "Phosphorus", x: 15, y: 3, c: "reactive-nonmetal", ion: "-3" },
+            { z: 16, s: "S", n: "Sulfur", x: 16, y: 3, c: "reactive-nonmetal", ion: "-2" },
+            { z: 17, s: "Cl", n: "Chlorine", x: 17, y: 3, c: "halogen", ion: "-1" },
+            { z: 18, s: "Ar", n: "Argon", x: 18, y: 3, c: "noble-gas", ion: "0" },
+            // Period 4
+            { z: 19, s: "K", n: "Potassium", x: 1, y: 4, c: "alkali", ion: "+1" },
+            { z: 20, s: "Ca", n: "Calcium", x: 2, y: 4, c: "alkaline-earth", ion: "+2" },
+            { z: 21, s: "Sc", n: "Scandium", x: 3, y: 4, c: "transition-metal", ion: "+3" },
+            { z: 22, s: "Ti", n: "Titanium", x: 4, y: 4, c: "transition-metal", ion: "+4, +3" },
+            { z: 23, s: "V", n: "Vanadium", x: 5, y: 4, c: "transition-metal", ion: "+5, +4" },
+            { z: 24, s: "Cr", n: "Chromium", x: 6, y: 4, c: "transition-metal", ion: "+3, +2, +6" },
+            { z: 25, s: "Mn", n: "Manganese", x: 7, y: 4, c: "transition-metal", ion: "+2, +4, +7" },
+            { z: 26, s: "Fe", n: "Iron", x: 8, y: 4, c: "transition-metal", ion: "+3, +2", note: "Iron(III) is ferric, Iron(II) is ferrous." },
+            { z: 27, s: "Co", n: "Cobalt", x: 9, y: 4, c: "transition-metal", ion: "+2, +3" },
+            { z: 28, s: "Ni", n: "Nickel", x: 10, y: 4, c: "transition-metal", ion: "+2" },
+            { z: 29, s: "Cu", n: "Copper", x: 11, y: 4, c: "transition-metal", ion: "+2, +1", note: "Copper(II) is cupric, Copper(I) is cuprous." },
+            { z: 30, s: "Zn", n: "Zinc", x: 12, y: 4, c: "transition-metal", ion: "+2", note: "Zinc is always +2 in its compounds." },
+            { z: 31, s: "Ga", n: "Gallium", x: 13, y: 4, c: "post-transition", ion: "+3" },
+            { z: 32, s: "Ge", n: "Germanium", x: 14, y: 4, c: "metalloid", ion: "+4" },
+            { z: 33, s: "As", n: "Arsenic", x: 15, y: 4, c: "metalloid", ion: "-3" },
+            { z: 34, s: "Se", n: "Selenium", x: 16, y: 4, c: "reactive-nonmetal", ion: "-2" },
+            { z: 35, s: "Br", n: "Bromine", x: 17, y: 4, c: "halogen", ion: "-1" },
+            { z: 36, s: "Kr", n: "Krypton", x: 18, y: 4, c: "noble-gas", ion: "0" },
+            // Period 5
+            { z: 37, s: "Rb", n: "Rubidium", x: 1, y: 5, c: "alkali", ion: "+1" },
+            { z: 38, s: "Sr", n: "Strontium", x: 2, y: 5, c: "alkaline-earth", ion: "+2" },
+            { z: 39, s: "Y", n: "Yttrium", x: 3, y: 5, c: "transition-metal", ion: "+3" },
+            { z: 40, s: "Zr", n: "Zirconium", x: 4, y: 5, c: "transition-metal", ion: "+4" },
+            { z: 41, s: "Nb", n: "Niobium", x: 5, y: 5, c: "transition-metal", ion: "+5, +3" },
+            { z: 42, s: "Mo", n: "Molybdenum", x: 6, y: 5, c: "transition-metal", ion: "+6, +4" },
+            { z: 43, s: "Tc", n: "Technetium", x: 7, y: 5, c: "transition-metal", ion: "+7, +4" },
+            { z: 44, s: "Ru", n: "Ruthenium", x: 8, y: 5, c: "transition-metal", ion: "+3, +4" },
+            { z: 45, s: "Rh", n: "Rhodium", x: 9, y: 5, c: "transition-metal", ion: "+3" },
+            { z: 46, s: "Pd", n: "Palladium", x: 10, y: 5, c: "transition-metal", ion: "+2, +4" },
+            { z: 47, s: "Ag", n: "Silver", x: 11, y: 5, c: "transition-metal", ion: "+1", note: "Silver is almost always +1." },
+            { z: 48, s: "Cd", n: "Cadmium", x: 12, y: 5, c: "transition-metal", ion: "+2" },
+            { z: 49, s: "In", n: "Indium", x: 13, y: 5, c: "post-transition", ion: "+3" },
+            { z: 50, s: "Sn", n: "Tin", x: 14, y: 5, c: "post-transition", ion: "+4, +2", note: "Multivalent: Tin(IV) and Tin(II)." },
+            { z: 51, s: "Sb", n: "Antimony", x: 15, y: 5, c: "metalloid", ion: "+3, +5" },
+            { z: 52, s: "Te", n: "Tellurium", x: 16, y: 5, c: "metalloid", ion: "-2" },
+            { z: 53, s: "I", n: "Iodine", x: 17, y: 5, c: "halogen", ion: "-1" },
+            { z: 54, s: "Xe", n: "Xenon", x: 18, y: 5, c: "noble-gas", ion: "0" },
+            // Period 6
+            { z: 55, s: "Cs", n: "Cesium", x: 1, y: 6, c: "alkali", ion: "+1" },
+            { z: 56, s: "Ba", n: "Barium", x: 2, y: 6, c: "alkaline-earth", ion: "+2" },
+            { z: 72, s: "Hf", n: "Hafnium", x: 4, y: 6, c: "transition-metal", ion: "+4" },
+            { z: 73, s: "Ta", n: "Tantalum", x: 5, y: 6, c: "transition-metal", ion: "+5" },
+            { z: 74, s: "W", n: "Tungsten", x: 6, y: 6, c: "transition-metal", ion: "+6, +4" },
+            { z: 75, s: "Re", n: "Rhenium", x: 7, y: 6, c: "transition-metal", ion: "+7, +4, +6" },
+            { z: 76, s: "Os", n: "Osmium", x: 8, y: 6, c: "transition-metal", ion: "+4, +3" },
+            { z: 77, s: "Ir", n: "Iridium", x: 9, y: 6, c: "transition-metal", ion: "+4, +3" },
+            { z: 78, s: "Pt", n: "Platinum", x: 10, y: 6, c: "transition-metal", ion: "+4, +2" },
+            { z: 79, s: "Au", n: "Gold", x: 11, y: 6, c: "transition-metal", ion: "+3, +1" },
+            { z: 80, s: "Hg", n: "Mercury", x: 12, y: 6, c: "transition-metal", ion: "+2, +1", note: "Mercury(I) is unique, existing as Hg₂²⁺." },
+            { z: 81, s: "Tl", n: "Thallium", x: 13, y: 6, c: "post-transition", ion: "+1, +3" },
+            { z: 82, s: "Pb", n: "Lead", x: 14, y: 6, c: "post-transition", ion: "+2, +4", note: "Lead(II) is much more stable than Lead(IV)." },
+            { z: 83, s: "Bi", n: "Bismuth", x: 15, y: 6, c: "post-transition", ion: "+3, +5" },
+            { z: 84, s: "Po", n: "Polonium", x: 16, y: 6, c: "post-transition", ion: "+2, +4" },
+            { z: 85, s: "At", n: "Astatine", x: 17, y: 6, c: "halogen", ion: "-1" },
+            { z: 86, s: "Rn", n: "Radon", x: 18, y: 6, c: "noble-gas", ion: "0" },
+            // Period 7
+            { z: 87, s: "Fr", n: "Francium", x: 1, y: 7, c: "alkali", ion: "+1" },
+            { z: 88, s: "Ra", n: "Radium", x: 2, y: 7, c: "alkaline-earth", ion: "+2" },
+            { z: 104, s: "Rf", n: "Rutherfordium", x: 4, y: 7, c: "transition-metal", ion: "+4" },
+            { z: 105, s: "Db", n: "Dubnium", x: 5, y: 7, c: "transition-metal", ion: "unknown" },
+            { z: 106, s: "Sg", n: "Seaborgium", x: 6, y: 7, c: "transition-metal", ion: "unknown" },
+            { z: 107, s: "Bh", n: "Bohrium", x: 7, y: 7, c: "transition-metal", ion: "unknown" },
+            { z: 108, s: "Hs", n: "Hassium", x: 8, y: 7, c: "transition-metal", ion: "unknown" },
+            { z: 109, s: "Mt", n: "Meitnerium", x: 9, y: 7, c: "unknown", ion: "unknown" },
+            { z: 110, s: "Ds", n: "Darmstadtium", x: 10, y: 7, c: "unknown", ion: "unknown" },
+            { z: 111, s: "Rg", n: "Roentgenium", x: 11, y: 7, c: "unknown", ion: "unknown" },
+            { z: 112, s: "Cn", n: "Copernicium", x: 12, y: 7, c: "transition-metal", ion: "+2" },
+            { z: 113, s: "Nh", n: "Nihonium", x: 13, y: 7, c: "unknown", ion: "unknown" },
+            { z: 114, s: "Fl", n: "Flerovium", x: 14, y: 7, c: "unknown", ion: "unknown" },
+            { z: 115, s: "Mc", n: "Moscovium", x: 15, y: 7, c: "unknown", ion: "unknown" },
+            { z: 116, s: "Lv", n: "Livermorium", x: 16, y: 7, c: "unknown", ion: "unknown" },
+            { z: 117, s: "Ts", n: "Tennessine", x: 17, y: 7, c: "unknown", ion: "unknown" },
+            { z: 118, s: "Og", n: "Oganesson", x: 18, y: 7, c: "unknown", ion: "0" },
+            // Lanthanides
+            { z: 57, s: "La", n: "Lanthanum", x: 4, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 58, s: "Ce", n: "Cerium", x: 5, y: 9, c: "lanthanide", ion: "+3, +4" },
+            { z: 59, s: "Pr", n: "Praseodymium", x: 6, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 60, s: "Nd", n: "Neodymium", x: 7, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 61, s: "Pm", n: "Promethium", x: 8, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 62, s: "Sm", n: "Samarium", x: 9, y: 9, c: "lanthanide", ion: "+3, +2" },
+            { z: 63, s: "Eu", n: "Europium", x: 10, y: 9, c: "lanthanide", ion: "+3, +2" },
+            { z: 64, s: "Gd", n: "Gadolinium", x: 11, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 65, s: "Tb", n: "Terbium", x: 12, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 66, s: "Dy", n: "Dysprosium", x: 13, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 67, s: "Ho", n: "Holmium", x: 14, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 68, s: "Er", n: "Erbium", x: 15, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 69, s: "Tm", n: "Thulium", x: 16, y: 9, c: "lanthanide", ion: "+3" },
+            { z: 70, s: "Yb", n: "Ytterbium", x: 17, y: 9, c: "lanthanide", ion: "+3, +2" },
+            { z: 71, s: "Lu", n: "Lutetium", x: 18, y: 9, c: "lanthanide", ion: "+3" },
+            // Actinides
+            { z: 89, s: "Ac", n: "Actinium", x: 4, y: 10, c: "actinide", ion: "+3" },
+            { z: 90, s: "Th", n: "Thorium", x: 5, y: 10, c: "actinide", ion: "+4" },
+            { z: 91, s: "Pa", n: "Protactinium", x: 6, y: 10, c: "actinide", ion: "+5, +4" },
+            { z: 92, s: "U", n: "Uranium", x: 7, y: 10, c: "actinide", ion: "+6, +4" },
+            { z: 93, s: "Np", n: "Neptunium", x: 8, y: 10, c: "actinide", ion: "+5" },
+            { z: 94, s: "Pu", n: "Plutonium", x: 9, y: 10, c: "actinide", ion: "+4, +6" },
+            { z: 95, s: "Am", n: "Americium", x: 10, y: 10, c: "actinide", ion: "+3" },
+            { z: 96, s: "Cm", n: "Curium", x: 11, y: 10, c: "actinide", ion: "+3" },
+            { z: 97, s: "Bk", n: "Berkelium", x: 12, y: 10, c: "actinide", ion: "+3, +4" },
+            { z: 98, s: "Cf", n: "Californium", x: 13, y: 10, c: "actinide", ion: "+3" },
+            { z: 99, s: "Es", n: "Einsteinium", x: 14, y: 10, c: "actinide", ion: "+3" },
+            { z: 100, s: "Fm", n: "Fermium", x: 15, y: 10, c: "actinide", ion: "+3" },
+            { z: 101, s: "Md", n: "Mendelevium", x: 16, y: 10, c: "actinide", ion: "+3" },
+            { z: 102, s: "No", n: "Nobelium", x: 17, y: 10, c: "actinide", ion: "+2, +3" },
+            { z: 103, s: "Lr", n: "Lawrencium", x: 18, y: 10, c: "actinide", ion: "+3" },
+        ];
+
+        const container = document.getElementById('periodic-table');
+        const modal = document.getElementById('modal');
+        const modalSymbol = document.getElementById('modal-symbol');
+        const modalName = document.getElementById('modal-name');
+        const modalCategory = document.getElementById('modal-category');
+        const modalCharge = document.getElementById('modal-charge');
+        const modalNote = document.getElementById('modal-note');
+
+        function initTable() {
+            elements.forEach(el => {
+                const div = document.createElement('div');
+                div.className = `element-card ${el.c}`;
+                div.style.gridColumn = el.x;
+                div.style.gridRow = el.y;
+                div.innerHTML = `
+                    <div class="atomic-num">${el.z}</div>
+                    <div class="font-bold text-lg md:text-xl leading-none">${el.s}</div>
+                    <div class="text-[0.45rem] mt-0.5 text-center truncate w-full px-0.5">${el.n}</div>
+                `;
+                div.onclick = () => showElement(el);
+                container.appendChild(div);
+            });
+
+            // Add Labels for Lanthanide/Actinide rows
+            const lanLabel = document.createElement('div');
+            lanLabel.className = 'col-start-1 col-end-4 text-right pr-4 self-center text-[0.6rem] text-slate-500 font-bold uppercase';
+            lanLabel.style.gridRow = '9';
+            lanLabel.textContent = 'Lanthanides';
+            container.appendChild(lanLabel);
+
+            const actLabel = document.createElement('div');
+            actLabel.className = 'col-start-1 col-end-4 text-right pr-4 self-center text-[0.6rem] text-slate-500 font-bold uppercase';
+            actLabel.style.gridRow = '10';
+            actLabel.textContent = 'Actinides';
+            container.appendChild(actLabel);
+        }
+
+        function showElement(el) {
+            modalSymbol.textContent = el.s;
+            modalName.textContent = el.n;
+            modalCharge.textContent = el.ion === "unknown" ? "N/A" : el.ion;
+            modalNote.textContent = el.note || "Standard trends apply based on valence electrons.";
+            modalCategory.textContent = el.c.replace('-', ' ');
+            
+            const colorMap = {
+                'alkali': '#ef4444',
+                'alkaline-earth': '#f97316',
+                'transition-metal': '#6366f1',
+                'post-transition': '#10b981',
+                'reactive-nonmetal': '#84cc16',
+                'halogen': '#eab308',
+                'noble-gas': '#a855f7',
+                'lanthanide': '#ec4899',
+                'actinide': '#f43f5e',
+                'metalloid': '#06b6d4',
+                'unknown': '#475569'
+            };
+            modalSymbol.style.color = colorMap[el.c] || 'white';
+            modalCategory.style.color = colorMap[el.c] || 'white';
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        initTable();
+    </script>
+</body>
+</html>
