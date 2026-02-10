@@ -76,7 +76,7 @@
             <h1 class="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
                 Chemistry Resource: Ions & Bonding
             </h1>
-            <p class="text-slate-400">Interactive table for Grade 11 Chemistry: Charges, Bonding Capacities, and Ionization Equations.</p>
+            <p class="text-slate-400">Comprehensive table for Grade 11 Chemistry: Charges, Bonding Capacities, and Ionization Equations.</p>
         </header>
 
         <div class="overflow-x-auto bg-slate-900 rounded-2xl p-4 shadow-2xl border border-slate-700">
@@ -91,6 +91,8 @@
             <div class="flex items-center gap-2"><div class="w-3 h-3 transition-metal rounded"></div> Transition</div>
             <div class="flex items-center gap-2"><div class="w-3 h-3 reactive-nonmetal rounded"></div> Nonmetal</div>
             <div class="flex items-center gap-2"><div class="w-3 h-3 noble-gas rounded"></div> Noble Gas</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 lanthanide rounded"></div> Lanthanide</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 actinide rounded"></div> Actinide</div>
         </div>
     </div>
 
@@ -127,53 +129,86 @@
 
     <script>
         const elementData = {
-            1: { s: "H", n: "Hydrogen", c: "reactive-nonmetal", ion: "+1, -1", b: "1", eq: ["H → H⁺ + e⁻", "H + e⁻ → H⁻"], note: "Hydrogen is unique: it can act like a metal (+1) or a non-metal (-1)." },
-            2: { s: "He", n: "Helium", c: "noble-gas", ion: "0", b: "0", eq: ["None"] },
-            3: { s: "Li", n: "Lithium", c: "alkali", ion: "+1", b: "1", eq: ["Li → Li⁺ + e⁻"] },
-            4: { s: "Be", n: "Beryllium", c: "alkaline-earth", ion: "+2", b: "2", eq: ["Be → Be²⁺ + 2e⁻"] },
-            5: { s: "B", n: "Boron", c: "metalloid", ion: "+3", b: "3", eq: ["B → B³⁺ + 3e⁻"] },
-            6: { s: "C", n: "Carbon", c: "reactive-nonmetal", ion: "None", b: "4", eq: ["None"], note: "Carbon typically forms covalent bonds and does not form ions under normal conditions." },
-            7: { s: "N", n: "Nitrogen", c: "reactive-nonmetal", ion: "-3", b: "3", eq: ["N + 3e⁻ → N³⁻"] },
-            8: { s: "O", n: "Oxygen", c: "reactive-nonmetal", ion: "-2", b: "2", eq: ["O + 2e⁻ → O²⁻"] },
-            9: { s: "F", n: "Fluorine", c: "halogen", ion: "-1", b: "1", eq: ["F + e⁻ → F⁻"] },
-            10: { s: "Ne", n: "Neon", c: "noble-gas", ion: "0", b: "0", eq: ["None"] },
-            11: { s: "Na", n: "Sodium", c: "alkali", ion: "+1", b: "1", eq: ["Na → Na⁺ + e⁻"] },
-            12: { s: "Mg", n: "Magnesium", c: "alkaline-earth", ion: "+2", b: "2", eq: ["Mg → Mg²⁺ + 2e⁻"] },
-            13: { s: "Al", n: "Aluminum", c: "post-transition", ion: "+3", b: "3", eq: ["Al → Al³⁺ + 3e⁻"] },
-            14: { s: "Si", n: "Silicon", c: "metalloid", ion: "None", b: "4", eq: ["None"] },
-            15: { s: "P", n: "Phosphorus", c: "reactive-nonmetal", ion: "-3", b: "3, 5", eq: ["P + 3e⁻ → P³⁻"] },
-            16: { s: "S", n: "Sulfur", c: "reactive-nonmetal", ion: "-2", b: "2, 4, 6", eq: ["S + 2e⁻ → S²⁻"] },
-            17: { s: "Cl", n: "Chlorine", c: "halogen", ion: "-1", b: "1", eq: ["Cl + e⁻ → Cl⁻"] },
-            18: { s: "Ar", n: "Argon", c: "noble-gas", ion: "0", b: "0", eq: ["None"] },
-            19: { s: "K", n: "Potassium", c: "alkali", ion: "+1", b: "1", eq: ["K → K⁺ + e⁻"] },
-            20: { s: "Ca", n: "Calcium", c: "alkaline-earth", ion: "+2", b: "2", eq: ["Ca → Ca²⁺ + 2e⁻"] },
-            21: { s: "Sc", n: "Scandium", c: "transition-metal", ion: "+3", b: "N/A", eq: ["Sc → Sc³⁺ + 3e⁻"] },
-            22: { s: "Ti", n: "Titanium", c: "transition-metal", ion: "+4, +3", b: "N/A", eq: ["Ti → Ti⁴⁺ + 4e⁻", "Ti → Ti³⁺ + 3e⁻"] },
-            23: { s: "V", n: "Vanadium", c: "transition-metal", ion: "+5, +4", b: "N/A", eq: ["V → V⁵⁺ + 5e⁻", "V → V⁴⁺ + 4e⁻"] },
-            24: { s: "Cr", n: "Chromium", c: "transition-metal", ion: "+3, +2, +6", b: "N/A", eq: ["Cr → Cr³⁺ + 3e⁻", "Cr → Cr²⁺ + 2e⁻", "Cr → Cr⁶⁺ + 6e⁻"] },
-            25: { s: "Mn", n: "Manganese", c: "transition-metal", ion: "+2, +4, +7", b: "N/A", eq: ["Mn → Mn²⁺ + 2e⁻", "Mn → Mn⁴⁺ + 4e⁻", "Mn → Mn⁷⁺ + 7e⁻"] },
-            26: { s: "Fe", n: "Iron", c: "transition-metal", ion: "+3, +2", b: "N/A", eq: ["Fe → Fe³⁺ + 3e⁻", "Fe → Fe²⁺ + 2e⁻"] },
-            27: { s: "Co", n: "Cobalt", c: "transition-metal", ion: "+2, +3", b: "N/A", eq: ["Co → Co²⁺ + 2e⁻", "Co → Co³⁺ + 3e⁻"] },
-            28: { s: "Ni", n: "Nickel", c: "transition-metal", ion: "+2", b: "N/A", eq: ["Ni → Ni²⁺ + 2e⁻"] },
-            29: { s: "Cu", n: "Copper", c: "transition-metal", ion: "+2, +1", b: "N/A", eq: ["Cu → Cu²⁺ + 2e⁻", "Cu → Cu⁺ + e⁻"] },
-            30: { s: "Zn", n: "Zinc", c: "transition-metal", ion: "+2", b: "N/A", eq: ["Zn → Zn²⁺ + 2e⁻"] },
-            31: { s: "Ga", n: "Gallium", c: "post-transition", ion: "+3", b: "3", eq: ["Ga → Ga³⁺ + 3e⁻"] },
-            32: { s: "Ge", n: "Germanium", c: "metalloid", ion: "+4", b: "4", eq: ["Ge → Ge⁴⁺ + 4e⁻"] },
-            33: { s: "As", n: "Arsenic", c: "metalloid", ion: "-3", b: "3, 5", eq: ["As + 3e⁻ → As³⁻"] },
-            34: { s: "Se", n: "Selenium", c: "reactive-nonmetal", ion: "-2", b: "2, 4, 6", eq: ["Se + 2e⁻ → Se²⁻"] },
-            35: { s: "Br", n: "Bromine", c: "halogen", ion: "-1", b: "1", eq: ["Br + e⁻ → Br⁻"] },
-            36: { s: "Kr", n: "Krypton", c: "noble-gas", ion: "0", b: "0", eq: ["None"] },
-            47: { s: "Ag", n: "Silver", c: "transition-metal", ion: "+1", b: "N/A", eq: ["Ag → Ag⁺ + e⁻"] },
-            48: { s: "Cd", n: "Cadmium", c: "transition-metal", ion: "+2", b: "N/A", eq: ["Cd → Cd²⁺ + 2e⁻"] },
-            50: { s: "Sn", n: "Tin", c: "post-transition", ion: "+4, +2", b: "4, 2", eq: ["Sn → Sn⁴⁺ + 4e⁻", "Sn → Sn²⁺ + 2e⁻"] },
-            53: { s: "I", n: "Iodine", c: "halogen", ion: "-1", b: "1", eq: ["I + e⁻ → I⁻"] },
-            79: { s: "Au", n: "Gold", c: "transition-metal", ion: "+3, +1", b: "N/A", eq: ["Au → Au³⁺ + 3e⁻", "Au → Au⁺ + e⁻"] },
-            80: { s: "Hg", n: "Mercury", c: "transition-metal", ion: "+2, +1", b: "N/A", eq: ["Hg → Hg²⁺ + 2e⁻", "2Hg → Hg₂²⁺ + 2e⁻"] },
-            82: { s: "Pb", n: "Lead", c: "post-transition", ion: "+2, +4", b: "2, 4", eq: ["Pb → Pb²⁺ + 2e⁻", "Pb → Pb⁴⁺ + 4e⁻"] }
+            1: { ion: "+1, -1", b: "1", eq: ["H → H⁺ + e⁻", "H + e⁻ → H⁻"], note: "Hydrogen is unique: it can act like a metal (+1) or a non-metal (-1)." },
+            2: { ion: "0", b: "0", eq: ["None"] },
+            3: { ion: "+1", b: "1", eq: ["Li → Li⁺ + e⁻"] },
+            4: { ion: "+2", b: "2", eq: ["Be → Be²⁺ + 2e⁻"] },
+            5: { ion: "+3", b: "3", eq: ["B → B³⁺ + 3e⁻"] },
+            6: { ion: "None", b: "4", eq: ["None"], note: "Carbon typically forms covalent bonds and does not form ions under normal conditions." },
+            7: { ion: "-3", b: "3", eq: ["N + 3e⁻ → N³⁻"] },
+            8: { ion: "-2", b: "2", eq: ["O + 2e⁻ → O²⁻"] },
+            9: { ion: "-1", b: "1", eq: ["F + e⁻ → F⁻"] },
+            10: { ion: "0", b: "0", eq: ["None"] },
+            11: { ion: "+1", b: "1", eq: ["Na → Na⁺ + e⁻"] },
+            12: { ion: "+2", b: "2", eq: ["Mg → Mg²⁺ + 2e⁻"] },
+            13: { ion: "+3", b: "3", eq: ["Al → Al³⁺ + 3e⁻"] },
+            14: { ion: "None", b: "4", eq: ["None"] },
+            15: { ion: "-3", b: "3, 5", eq: ["P + 3e⁻ → P³⁻"] },
+            16: { ion: "-2", b: "2, 4, 6", eq: ["S + 2e⁻ → S²⁻"] },
+            17: { ion: "-1", b: "1", eq: ["Cl + e⁻ → Cl⁻"] },
+            18: { ion: "0", b: "0", eq: ["None"] },
+            19: { ion: "+1", b: "1", eq: ["K → K⁺ + e⁻"] },
+            20: { ion: "+2", b: "2", eq: ["Ca → Ca²⁺ + 2e⁻"] },
+            21: { ion: "+3", b: "N/A", eq: ["Sc → Sc³⁺ + 3e⁻"] },
+            22: { ion: "+4, +3", b: "N/A", eq: ["Ti → Ti⁴⁺ + 4e⁻", "Ti → Ti³⁺ + 3e⁻"] },
+            23: { ion: "+5, +4", b: "N/A", eq: ["V → V⁵⁺ + 5e⁻", "V → V⁴⁺ + 4e⁻"] },
+            24: { ion: "+3, +2, +6", b: "N/A", eq: ["Cr → Cr³⁺ + 3e⁻", "Cr → Cr²⁺ + 2e⁻", "Cr → Cr⁶⁺ + 6e⁻"] },
+            25: { ion: "+2, +4, +7", b: "N/A", eq: ["Mn → Mn²⁺ + 2e⁻", "Mn → Mn⁴⁺ + 4e⁻", "Mn → Mn⁷⁺ + 7e⁻"] },
+            26: { ion: "+3, +2", b: "N/A", eq: ["Fe → Fe³⁺ + 3e⁻", "Fe → Fe²⁺ + 2e⁻"] },
+            27: { ion: "+2, +3", b: "N/A", eq: ["Co → Co²⁺ + 2e⁻", "Co → Co³⁺ + 3e⁻"] },
+            28: { ion: "+2", b: "N/A", eq: ["Ni → Ni²⁺ + 2e⁻"] },
+            29: { ion: "+2, +1", b: "N/A", eq: ["Cu → Cu²⁺ + 2e⁻", "Cu → Cu⁺ + e⁻"] },
+            30: { ion: "+2", b: "N/A", eq: ["Zn → Zn²⁺ + 2e⁻"] },
+            31: { ion: "+3", b: "3", eq: ["Ga → Ga³⁺ + 3e⁻"] },
+            32: { ion: "+4", b: "4", eq: ["Ge → Ge⁴⁺ + 4e⁻"] },
+            33: { ion: "-3", b: "3, 5", eq: ["As + 3e⁻ → As³⁻"] },
+            34: { ion: "-2", b: "2, 4, 6", eq: ["Se + 2e⁻ → Se²⁻"] },
+            35: { ion: "-1", b: "1", eq: ["Br + e⁻ → Br⁻"] },
+            36: { ion: "0", b: "0", eq: ["None"] },
+            37: { ion: "+1", b: "1", eq: ["Rb → Rb⁺ + e⁻"] },
+            38: { ion: "+2", b: "2", eq: ["Sr → Sr²⁺ + 2e⁻"] },
+            39: { ion: "+3", b: "N/A", eq: ["Y → Y³⁺ + 3e⁻"] },
+            40: { ion: "+4", b: "N/A", eq: ["Zr → Zr⁴⁺ + 4e⁻"] },
+            41: { ion: "+5", b: "N/A", eq: ["Nb → Nb⁵⁺ + 5e⁻"] },
+            42: { ion: "+6, +4", b: "N/A", eq: ["Mo → Mo⁶⁺ + 6e⁻"] },
+            43: { ion: "+7, +4", b: "N/A", eq: ["Tc → Tc⁷⁺ + 7e⁻"] },
+            44: { ion: "+3, +4", b: "N/A", eq: ["Ru → Ru³⁺ + 3e⁻"] },
+            45: { ion: "+3", b: "N/A", eq: ["Rh → Rh³⁺ + 3e⁻"] },
+            46: { ion: "+2, +4", b: "N/A", eq: ["Pd → Pd²⁺ + 2e⁻"] },
+            47: { ion: "+1", b: "N/A", eq: ["Ag → Ag⁺ + e⁻"] },
+            48: { ion: "+2", b: "N/A", eq: ["Cd → Cd²⁺ + 2e⁻"] },
+            49: { ion: "+3", b: "3", eq: ["In → In³⁺ + 3e⁻"] },
+            50: { ion: "+4, +2", b: "4, 2", eq: ["Sn → Sn⁴⁺ + 4e⁻", "Sn → Sn²⁺ + 2e⁻"] },
+            51: { ion: "+3, +5", b: "3, 5", eq: ["Sb → Sb³⁺ + 3e⁻"] },
+            52: { ion: "-2", b: "2", eq: ["Te + 2e⁻ → Te²⁻"] },
+            53: { ion: "-1", b: "1", eq: ["I + e⁻ → I⁻"] },
+            54: { ion: "0", b: "0", eq: ["None"] },
+            55: { ion: "+1", b: "1", eq: ["Cs → Cs⁺ + e⁻"] },
+            56: { ion: "+2", b: "2", eq: ["Ba → Ba²⁺ + 2e⁻"] },
+            72: { ion: "+4", b: "N/A", eq: ["Hf → Hf⁴⁺ + 4e⁻"] },
+            73: { ion: "+5", b: "N/A", eq: ["Ta → Ta⁵⁺ + 5e⁻"] },
+            74: { ion: "+6, +4", b: "N/A", eq: ["W → W⁶⁺ + 6e⁻"] },
+            75: { ion: "+7, +4", b: "N/A", eq: ["Re → Re⁷⁺ + 7e⁻"] },
+            76: { ion: "+4, +3", b: "N/A", eq: ["Os → Os⁴⁺ + 4e⁻"] },
+            77: { ion: "+4, +3", b: "N/A", eq: ["Ir → Ir⁴⁺ + 4e⁻"] },
+            78: { ion: "+2, +4", b: "N/A", eq: ["Pt → Pt²⁺ + 2e⁻", "Pt → Pt⁴⁺ + 4e⁻"] },
+            79: { ion: "+3, +1", b: "N/A", eq: ["Au → Au³⁺ + 3e⁻", "Au → Au⁺ + e⁻"] },
+            80: { ion: "+2, +1", b: "N/A", eq: ["Hg → Hg²⁺ + 2e⁻", "2Hg → Hg₂²⁺ + 2e⁻"] },
+            81: { ion: "+1, +3", b: "1, 3", eq: ["Tl → Tl⁺ + e⁻", "Tl → Tl³⁺ + 3e⁻"] },
+            82: { ion: "+2, +4", b: "2, 4", eq: ["Pb → Pb²⁺ + 2e⁻", "Pb → Pb⁴⁺ + 4e⁻"] },
+            83: { ion: "+3, +5", b: "3, 5", eq: ["Bi → Bi³⁺ + 3e⁻"] },
+            84: { ion: "+2, +4", b: "2, 4", eq: ["Po → Po²⁺ + 2e⁻"] },
+            85: { ion: "-1", b: "1", eq: ["At + e⁻ → At⁻"] },
+            86: { ion: "0", b: "0", eq: ["None"] },
+            87: { ion: "+1", b: "1", eq: ["Fr → Fr⁺ + e⁻"] },
+            88: { ion: "+2", b: "2", eq: ["Ra → Ra²⁺ + 2e⁻"] },
+            89: { ion: "+3", b: "N/A", eq: ["Ac → Ac³⁺ + 3e⁻"] },
+            90: { ion: "+4", b: "N/A", eq: ["Th → Th⁴⁺ + 4e⁻"] },
+            91: { ion: "+5, +4", b: "N/A", eq: ["Pa → Pa⁵⁺ + 5e⁻"] },
+            92: { ion: "+6, +4", b: "N/A", eq: ["U → U⁶⁺ + 6e⁻"] }
         };
 
         const symbols = ["","H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
-        
         const fullNames = ["","Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon","Sodium","Magnesium","Aluminum","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium","Scandium","Titanium","Vanadium","Chromium","Manganese","Iron","Cobalt","Nickel","Copper","Zinc","Gallium","Germanium","Arsenic","Selenium","Bromine","Krypton","Rubidium","Strontium","Yttrium","Zirconium","Niobium","Molybdenum","Technetium","Ruthenium","Rhodium","Palladium","Silver","Cadmium","Indium","Tin","Antimony","Tellurium","Iodine","Xenon","Cesium","Barium","Lanthanum","Cerium","Praseodymium","Neodymium","Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium","Lutetium","Hafnium","Tantalum","Tungsten","Rhenium","Osmium","Iridium","Platinum","Gold","Mercury","Thallium","Lead","Bismuth","Polonium","Astatine","Radon","Francium","Radium","Actinium","Thorium","Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium","Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium","Roentgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"];
 
         function getCategory(z) {
@@ -203,8 +238,8 @@
             if (z >= 72 && z <= 86) return [z-68, 6];
             if (z >= 87 && z <= 88) return [z-86, 7];
             if (z >= 104 && z <= 118) return [z-100, 7];
-            if (z >= 57 && z <= 71) return [z-53, 9]; // Lanthanides
-            if (z >= 89 && z <= 103) return [z-85, 10]; // Actinides
+            if (z >= 57 && z <= 71) return [z-53, 9]; // Lanthanides row
+            if (z >= 89 && z <= 103) return [z-85, 10]; // Actinides row
             return [1,1];
         }
 
@@ -212,10 +247,27 @@
         const modal = document.getElementById('modal');
 
         function init() {
+            container.innerHTML = '';
             for (let i = 1; i <= 118; i++) {
                 const pos = getPosition(i);
                 const cat = getCategory(i);
-                const data = elementData[i] || { s: symbols[i], n: fullNames[i], ion: "Var.", b: "N/A", eq: ["Data Pending"], note: "Ionization trends for this element vary." };
+                let data = elementData[i];
+
+                if (!data) {
+                    if (cat === "lanthanide" || cat === "actinide") {
+                        data = { 
+                            ion: "+3", b: "N/A", 
+                            eq: [`${symbols[i]} → ${symbols[i]}³⁺ + 3e⁻`], 
+                            note: `Typical trivalent metal of the ${cat} series.` 
+                        };
+                    } else if (cat === "transition-metal") {
+                        data = { ion: "Var.", b: "N/A", eq: [`${symbols[i]} → ${symbols[i]}ⁿ⁺ + ne⁻`], note: "Typical transition metal behavior." };
+                    } else if (cat === "noble-gas") {
+                        data = { ion: "0", b: "0", eq: ["None"], note: "Inert gas." };
+                    } else {
+                        data = { ion: "Var.", b: "N/A", eq: ["Ionization data pending."], note: "Standard periodic trends apply." };
+                    }
+                }
                 
                 const card = document.createElement('div');
                 card.className = `element-card ${cat}`;
@@ -232,11 +284,8 @@
         }
 
         function showInfo(z, cat, data) {
-            const sym = symbols[z];
-            const name = fullNames[z];
-            
-            document.getElementById('modal-symbol').textContent = sym;
-            document.getElementById('modal-name').textContent = name;
+            document.getElementById('modal-symbol').textContent = symbols[z];
+            document.getElementById('modal-name').textContent = fullNames[z];
             document.getElementById('modal-category').textContent = cat.replace('-', ' ');
             document.getElementById('modal-charge').textContent = data.ion || "N/A";
             document.getElementById('modal-bonding').textContent = data.b || "N/A";
