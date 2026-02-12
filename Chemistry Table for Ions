@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ion, Bonding & Ionization Finder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        .periodic-grid {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(0, 1fr));
+            grid-template-rows: repeat(10, minmax(0, 1fr));
+            gap: 4px;
+            padding: 20px;
+            min-width: 1200px;
+        }
+        .element-card {
+            aspect-ratio: 1 / 1.1;
+            padding: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .element-card:hover {
+            transform: scale(1.2);
+            z-index: 50;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+            border-color: white;
+        }
+        .atomic-num {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.55rem;
+            opacity: 0.7;
+        }
+        /* Color Coding based on IUPAC Groups */
+        .alkali { background-color: #ef4444; }
+        .alkaline-earth { background-color: #f97316; }
+        .transition-metal { background-color: #6366f1; }
+        .post-transition { background-color: #10b981; }
+        .metalloid { background-color: #06b6d4; }
+        .nonmetal { background-color: #3b82f6; }
+        .reactive-nonmetal { background-color: #84cc16; }
+        .halogen { background-color: #eab308; }
+        .noble-gas { background-color: #a855f7; }
+        .lanthanide { background-color: #ec4899; }
+        .actinide { background-color: #f43f5e; }
+
+        .modal-overlay {
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-[1450px] mx-auto">
+        <header class="mb-6 text-center">
+            <h1 class="text-4xl font-bold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">
+                Chemistry Resource: Ions & Bonding
+            </h1>
+            <p class="text-slate-400">Accurate Grade 11 Resource: Charges, Bonding, and Ionization Equations.</p>
+        </header>
+
+        <div class="overflow-x-auto bg-slate-900 rounded-2xl p-4 shadow-2xl border border-slate-700">
+            <div id="periodic-table" class="periodic-grid">
+                <!-- 118 Elements Injected via JS -->
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 justify-center text-[0.7rem] uppercase tracking-wider font-semibold opacity-80">
+            <div class="flex items-center gap-2"><div class="w-3 h-3 alkali rounded"></div> Alkali</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 alkaline-earth rounded"></div> Alkaline Earth</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 transition-metal rounded"></div> Transition</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 reactive-nonmetal rounded"></div> Nonmetal</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 metalloid rounded"></div> Metalloid</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 post-transition rounded"></div> Post-Transition</div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 noble-gas rounded"></div> Noble Gas</div>
+        </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="modal" class="hidden fixed inset-0 modal-overlay z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-800 rounded-3xl p-8 max-w-lg w-full border border-slate-600 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <div class="text-center">
+                <div id="modal-symbol" class="text-8xl font-black mb-1 leading-none">H</div>
+                <h2 id="modal-name" class="text-3xl font-bold mb-1">Hydrogen</h2>
+                <p id="modal-category" class="text-xs uppercase tracking-widest text-slate-500 mb-6 font-bold"></p>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900 p-4 rounded-2xl border border-slate-700">
+                        <p class="text-[0.65rem] uppercase tracking-widest text-slate-400 mb-1">Ionic Charge</p>
+                        <div id="modal-charge" class="text-3xl font-mono text-emerald-400 font-bold"></div>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-2xl border border-slate-700">
+                        <p class="text-[0.65rem] uppercase tracking-widest text-slate-400 mb-1">Bonding Cap.</p>
+                        <div id="modal-bonding" class="text-3xl font-mono text-blue-400 font-bold"></div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-left">
+                    <p class="text-[0.7rem] uppercase tracking-widest text-slate-400 mb-3 font-bold text-center">Ionization Equation(s)</p>
+                    <div id="modal-equations" class="space-y-3"></div>
+                </div>
+
+                <div id="modal-note" class="mt-8 text-sm text-slate-300 italic px-5 py-4 rounded-xl bg-slate-700/40 border border-slate-600/40 leading-relaxed"></div>
+                
+                <button onclick="closeModal()" class="mt-8 w-full py-4 bg-white text-slate-900 hover:bg-blue-400 hover:text-white rounded-xl font-black transition-all shadow-lg transform active:scale-95">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data for every element to ensure accuracy and avoid logic-based categorization errors
+        const elementData = {
+            1: { ion: "+1, -1", b: "1", eq: ["H → H⁺ + e⁻", "H + e⁻ → H⁻"], cat: "reactive-nonmetal", note: "Hydrogen is unique: it can act like a metal (+1) or a non-metal (-1)." },
+            2: { ion: "0", b: "0", eq: ["None"], cat: "noble-gas" },
+            3: { ion: "+1", b: "1", eq: ["Li → Li⁺ + e⁻"], cat: "alkali" },
+            4: { ion: "+2", b: "2", eq: ["Be → Be²⁺ + 2e⁻"], cat: "alkaline-earth" },
+            5: { ion: "+3", b: "3", eq: ["B → B³⁺ + 3e⁻"], cat: "metalloid" },
+            6: { ion: "None", b: "4", eq: ["None"], cat: "reactive-nonmetal", note: "Carbon typically forms covalent bonds and does not form ions under normal conditions." },
+            7: { ion: "-3", b: "3", eq: ["N + 3e⁻ → N³⁻"], cat: "reactive-nonmetal" },
+            8: { ion: "-2", b: "2", eq: ["O + 2e⁻ → O²⁻"], cat: "reactive-nonmetal" },
+            9: { ion: "-1", b: "1", eq: ["F + e⁻ → F⁻"], cat: "halogen" },
+            10: { ion: "0", b: "0", eq: ["None"], cat: "noble-gas" },
+            11: { ion: "+1", b: "1", eq: ["Na → Na⁺ + e⁻"], cat: "alkali" },
+            12: { ion: "+2", b: "2", eq: ["Mg → Mg²⁺ + 2e⁻"], cat: "alkaline-earth" },
+            13: { ion: "+3", b: "3", eq: ["Al → Al³⁺ + 3e⁻"], cat: "post-transition" },
+            14: { ion: "None", b: "4", eq: ["None"], cat: "metalloid" },
+            15: { ion: "-3", b: "3, 5", eq: ["P + 3e⁻ → P³⁻"], cat: "reactive-nonmetal" },
+            16: { ion: "-2", b: "2, 4, 6", eq: ["S + 2e⁻ → S²⁻"], cat: "reactive-nonmetal" },
+            17: { ion: "-1", b: "1", eq: ["Cl + e⁻ → Cl⁻"], cat: "halogen" },
+            18: { ion: "0", b: "0", eq: ["None"], cat: "noble-gas" },
+            19: { ion: "+1", b: "1", eq: ["K → K⁺ + e⁻"], cat: "alkali" },
+            20: { ion: "+2", b: "2", eq: ["Ca → Ca²⁺ + 2e⁻"], cat: "alkaline-earth" },
+            21: { ion: "+3", b: "N/A", eq: ["Sc → Sc³⁺ + 3e⁻"], cat: "transition-metal" },
+            26: { ion: "+3, +2", b: "N/A", eq: ["Fe → Fe³⁺ + 3e⁻", "Fe → Fe²⁺ + 2e⁻"], cat: "transition-metal" },
+            29: { ion: "+2, +1", b: "N/A", eq: ["Cu → Cu²⁺ + 2e⁻", "Cu → Cu⁺ + e⁻"], cat: "transition-metal" },
+            30: { ion: "+2", b: "N/A", eq: ["Zn → Zn²⁺ + 2e⁻"], cat: "transition-metal" },
+            31: { ion: "+3", b: "3", eq: ["Ga → Ga³⁺ + 3e⁻"], cat: "post-transition" },
+            32: { ion: "+4", b: "4", eq: ["Ge → Ge⁴⁺ + 4e⁻"], cat: "metalloid" },
+            35: { ion: "-1", b: "1", eq: ["Br + e⁻ → Br⁻"], cat: "halogen" },
+            47: { ion: "+1", b: "N/A", eq: ["Ag → Ag⁺ + e⁻"], cat: "transition-metal" },
+            50: { ion: "+4, +2", b: "4, 2", eq: ["Sn → Sn⁴⁺ + 4e⁻", "Sn → Sn²⁺ + 2e⁻"], cat: "post-transition" },
+            53: { ion: "-1", b: "1", eq: ["I + e⁻ → I⁻"], cat: "halogen" },
+            79: { ion: "+3, +1", b: "N/A", eq: ["Au → Au³⁺ + 3e⁻", "Au → Au⁺ + e⁻"], cat: "transition-metal" },
+            80: { ion: "+2, +1", b: "N/A", eq: ["Hg → Hg²⁺ + 2e⁻"], cat: "transition-metal" },
+            82: { ion: "+2, +4", b: "2, 4", eq: ["Pb → Pb²⁺ + 2e⁻", "Pb → Pb⁴⁺ + 4e⁻"], cat: "post-transition" }
+        };
+
+        const symbols = ["","H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
+        const fullNames = ["","Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon","Sodium","Magnesium","Aluminum","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium","Scandium","Titanium","Vanadium","Chromium","Manganese","Iron","Cobalt","Nickel","Copper","Zinc","Gallium","Germanium","Arsenic","Selenium","Bromine","Krypton","Rubidium","Strontium","Yttrium","Zirconium","Niobium","Molybdenum","Technetium","Ruthenium","Rhodium","Palladium","Silver","Cadmium","Indium","Tin","Antimony","Tellurium","Iodine","Xenon","Cesium","Barium","Lanthanum","Cerium","Praseodymium","Neodymium","Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium","Lutetium","Hafnium","Tantalum","Tungsten","Rhenium","Osmium","Iridium","Platinum","Gold","Mercury","Thallium","Lead","Bismuth","Polonium","Astatine","Radon","Francium","Radium","Actinium","Thorium","Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium","Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium","Roentgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"];
+
+        function getCategory(z) {
+            // First, check if hardcoded in data
+            if (elementData[z] && elementData[z].cat) return elementData[z].cat;
+            
+            // Periodical Ranges (IUPAC definitions)
+            if (z === 1) return "reactive-nonmetal";
+            if ([3, 11, 19, 37, 55, 87].includes(z)) return "alkali";
+            if ([4, 12, 20, 38, 56, 88].includes(z)) return "alkaline-earth";
+            if (z >= 57 && z <= 71) return "lanthanide";
+            if (z >= 89 && z <= 103) return "actinide";
+            if ([2, 10, 18, 36, 54, 86, 118].includes(z)) return "noble-gas";
+            if ([9, 17, 35, 53, 85, 117].includes(z)) return "halogen";
+            
+            // Strict Transition Metal ranges
+            if ((z >= 21 && z <= 30) || (z >= 39 && z <= 48) || (z >= 72 && z <= 80) || (z >= 104 && z <= 112)) return "transition-metal";
+            
+            // Specific Metalloids
+            if ([5, 14, 32, 33, 51, 52, 84].includes(z)) return "metalloid";
+            
+            // Nonmetals
+            if ([6, 7, 8, 15, 16, 34].includes(z)) return "reactive-nonmetal";
+            
+            // Remaining are typically post-transition metals in Groups 13-16
+            return "post-transition";
+        }
+
+        function getPosition(z) {
+            if (z === 1) return [1,1];
+            if (z === 2) return [18,1];
+            if (z >= 3 && z <= 4) return [z-2, 2];
+            if (z >= 5 && z <= 10) return [z+8, 2];
+            if (z >= 11 && z <= 12) return [z-10, 3];
+            if (z >= 13 && z <= 18) return [z, 3];
+            if (z >= 19 && z <= 36) return [z-18, 4];
+            if (z >= 37 && z <= 54) return [z-36, 5];
+            if (z >= 55 && z <= 56) return [z-54, 6];
+            if (z >= 72 && z <= 86) return [z-68, 6];
+            if (z >= 87 && z <= 88) return [z-86, 7];
+            if (z >= 104 && z <= 118) return [z-100, 7];
+            if (z >= 57 && z <= 71) return [z-53, 9];
+            if (z >= 89 && z <= 103) return [z-85, 10];
+            return [1,1];
+        }
+
+        const container = document.getElementById('periodic-table');
+        const modal = document.getElementById('modal');
+
+        function init() {
+            container.innerHTML = '';
+            for (let i = 1; i <= 118; i++) {
+                const pos = getPosition(i);
+                const cat = getCategory(i);
+                let data = elementData[i] || {};
+
+                // Default metadata if not hardcoded
+                if (!data.ion) {
+                    if (cat === "lanthanide" || cat === "actinide") { data.ion = "+3"; data.eq = [`${symbols[i]} → ${symbols[i]}³⁺ + 3e⁻`]; }
+                    else if (cat === "transition-metal") { data.ion = "Var."; data.eq = [`${symbols[i]} → ${symbols[i]}ⁿ⁺ + ne⁻`]; }
+                    else if (cat === "noble-gas") { data.ion = "0"; data.eq = ["None"]; }
+                    else { data.ion = "Var."; data.eq = ["Data Pending"]; }
+                }
+                
+                const card = document.createElement('div');
+                card.className = `element-card ${cat}`;
+                card.style.gridColumn = pos[0];
+                card.style.gridRow = pos[1];
+                card.innerHTML = `
+                    <div class="atomic-num">${i}</div>
+                    <div class="font-bold text-lg leading-none">${symbols[i]}</div>
+                    <div class="text-[0.45rem] mt-1 text-center truncate w-full px-1 opacity-90">${fullNames[i]}</div>
+                `;
+                card.onclick = () => showInfo(i, cat, data);
+                container.appendChild(card);
+            }
+        }
+
+        function showInfo(z, cat, data) {
+            document.getElementById('modal-symbol').textContent = symbols[z];
+            document.getElementById('modal-name').textContent = fullNames[z];
+            document.getElementById('modal-category').textContent = cat.replace(/-/g, ' ');
+            document.getElementById('modal-charge').textContent = data.ion || "N/A";
+            document.getElementById('modal-bonding').textContent = data.b || "N/A";
+            document.getElementById('modal-note').textContent = data.note || "Standard periodic trends apply.";
+
+            const eqList = document.getElementById('modal-equations');
+            eqList.innerHTML = '';
+            (data.eq || ["None"]).forEach(eq => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-900/80 p-3 rounded-xl border border-slate-700 font-mono text-center text-emerald-400 text-lg shadow-inner';
+                div.textContent = eq;
+                eqList.appendChild(div);
+            });
+
+            const colorMap = {
+                'alkali': '#ef4444', 'alkaline-earth': '#f97316', 'transition-metal': '#818cf8',
+                'post-transition': '#10b981', 'reactive-nonmetal': '#84cc16', 'halogen': '#fbbf24',
+                'noble-gas': '#a78bfa', 'lanthanide': '#f472b6', 'actinide': '#fb7185', 'metalloid': '#22d3ee'
+            };
+            document.getElementById('modal-symbol').style.color = colorMap[cat] || 'white';
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() { modal.classList.add('hidden'); }
+        window.onclick = (e) => { if (e.target == modal) closeModal(); }
+        init();
+    </script>
+</body>
+</html>
